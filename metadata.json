@@ -1,0 +1,6 @@
+{
+  "name": "Kumbasaram - Sacrament Companion",
+  "description": "A comforting, serene Malayalam prayer companion and sacrament preparation helper designed with elegant typography, structured steps, and guided examination of conscience.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
