@@ -17,6 +17,14 @@ export default function KidsView({ textSize }: KidsViewProps) {
   const [starCount, setStarCount] = useState<number>(0);
   const [focusTimer, setFocusTimer] = useState<number>(0);
   const [isFocusing, setIsFocusing] = useState<boolean>(false);
+  
+  // Custom dialog message state to avoid blocking raw alert
+  const [kidModalMessage, setKidModalMessage] = useState<{
+    title: string;
+    text: string;
+    btn: string;
+    type: "star" | "complete";
+  } | null>(null);
 
   // Focus Timer effect
   useEffect(() => {
@@ -27,7 +35,12 @@ export default function KidsView({ textSize }: KidsViewProps) {
           if (prev >= 60) {
             setIsFocusing(false);
             setStarCount((sc) => sc + 1);
-            alert("മിടുക്കൻ/മിടുക്കി! നിങ്ങൾ വിജയകരമായി 1 മിനിറ്റ് മനസ്സ് ശാന്തമാക്കി പ്രാർത്ഥിച്ചു. നിങ്ങൾക്ക് ഒരു സ്വർണ്ണ നക്ഷത്രം ലഭിച്ചു! ⭐");
+            setKidModalMessage({
+              title: "മിടുക്കൻ/മിടുക്കി! 👼⭐",
+              text: "നിങ്ങൾ വിജയകരമായി 1 മിനിറ്റ് മനസ്സ് ശാന്തമാക്കി പ്രാർത്ഥിച്ചു. നിങ്ങൾക്ക് ഒരു സ്വർണ്ണ നക്ഷത്രം ലഭിച്ചു!",
+              btn: "ഈശോയ്ക്ക് നന്ദി!",
+              type: "star"
+            });
             return 0;
           }
           return prev + 1;
@@ -46,7 +59,12 @@ export default function KidsView({ textSize }: KidsViewProps) {
       setActiveKidStep((prev) => prev + 1);
     } else {
       setStarCount((prev) => prev + 2);
-      alert("വാവ്! നിങ്ങൾ കുട്ടി കുമ്പസാര ഗൈഡ് വിജയകരമായി പൂർത്തിയാക്കി. അച്ചൻ നൽകിയ പ്രായശ്ചിത്തം ചൊല്ലി ഈശോയുടെ നല്ല കുട്ടിയായി ജീവിക്കുക! ഒപ്പം 2 നക്ഷത്രങ്ങൾ കൂടി സമ്മാനമായി നേടുന്നു! 🌟🧸");
+      setKidModalMessage({
+        title: "സൂപ്പർ ഈശോ കുട്ടിയായി! 🌟🧸",
+        text: "നിങ്ങൾ കുട്ടി കുമ്പസാര ഗൈഡ് വിജയകരമായി പൂർത്തിയാക്കി. അച്ചൻ പറഞ്ഞ പ്രായശ്ചിത്തം ചൊല്ലി ഈശോയുടെ നല്ല കുട്ടിയായി ജീവിക്കുക! ഒപ്പം 2 നക്ഷത്രങ്ങൾ കൂടി സമ്മാനമായി നേടുന്നു!",
+        btn: "ഞാൻ നല്ല കുട്ടിയാകാം!",
+        type: "complete"
+      });
       setActiveKidStep(1);
     }
   };
@@ -224,7 +242,7 @@ export default function KidsView({ textSize }: KidsViewProps) {
           {!isFocusing ? (
             <button
               onClick={() => setIsFocusing(true)}
-              className="py-2 px-4 rounded-lg bg-primary-container text-on-primary-container text-xs font-bold flex items-center gap-1 hover:bg-primary transition-all active:scale-95 cursor-pointer"
+              className="py-2.5 px-5 rounded-lg bg-primary text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer tactile-button"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               തുടങ്ങുക (Start)
@@ -232,10 +250,10 @@ export default function KidsView({ textSize }: KidsViewProps) {
           ) : (
             <button
               onClick={() => setIsFocusing(false)}
-              className="py-2 px-4 rounded-lg bg-red-100 text-[#ba1a1a] border border-red-200 text-xs font-bold flex items-center gap-1 hover:bg-red-200 transition-all active:scale-95 cursor-pointer"
+              className="py-2.5 px-5 rounded-lg bg-red-100 text-[#ba1a1a] border border-red-200 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer tactile-button"
             >
               <Pause className="w-3.5 h-3.5 fill-current" />
-              നിർത്തുക (Pause)
+              নিർത്തുക (Pause)
             </button>
           )}
 
@@ -244,7 +262,7 @@ export default function KidsView({ textSize }: KidsViewProps) {
               setIsFocusing(false);
               setFocusTimer(0);
             }}
-            className="py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs font-bold text-on-surface-variant flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
+            className="py-2.5 px-4 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs font-bold text-on-surface-variant flex items-center gap-1 transition-all cursor-pointer tactile-button"
             aria-label="Reset exercise"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -252,6 +270,40 @@ export default function KidsView({ textSize }: KidsViewProps) {
           </button>
         </div>
       </div>
+
+      {/* Inside custom beautifully animated modal dialogues instead of raw alert boxes */}
+      <AnimatePresence>
+        {kidModalMessage && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-300">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 15 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 5 }}
+              className="w-full max-w-sm bg-surface rounded-2xl p-6 border border-outline-variant shadow-2xl text-center space-y-4"
+            >
+              <div className="w-16 h-16 bg-[#fed65b]/20 text-[#745c00] rounded-full flex items-center justify-center mx-auto text-3xl animate-bounce">
+                {kidModalMessage.type === "star" ? "⭐" : "🧸"}
+              </div>
+              
+              <div className="space-y-1">
+                <h3 className="font-serif text-lg font-bold text-primary">
+                  {kidModalMessage.title}
+                </h3>
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  {kidModalMessage.text}
+                </p>
+              </div>
+
+              <button
+                onClick={() => setKidModalMessage(null)}
+                className="w-full py-3 px-6 bg-secondary-container text-on-secondary-container border border-on-secondary-container rounded-full font-bold text-xs cursor-pointer tactile-button shadow-sm"
+              >
+                {kidModalMessage.btn}
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

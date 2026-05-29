@@ -48,10 +48,10 @@ export default function Header({
           <button
             id="back-btn"
             onClick={onBackToHome}
-            className="hover:bg-surface-container rounded-full p-2 active:scale-95 transition-all text-primary"
+            className="hover:bg-surface-container rounded-full p-2 active:scale-90 transition-all text-primary cursor-pointer group"
             aria-label="Back to home"
           >
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft className="w-6 h-6 group-hover:-translate-x-1 transition-transform duration-300" />
           </button>
         ) : (
           <div className="w-10 h-10 flex items-center justify-center text-primary-container">
@@ -62,7 +62,7 @@ export default function Header({
 
       {/* Brand title precisely centered */}
       <div className="text-center">
-        <h1 className="font-serif text-3xl font-extrabold tracking-tight text-primary select-none cursor-pointer" onClick={onBackToHome}>
+        <h1 className="font-serif text-3xl font-extrabold tracking-tight text-primary select-none cursor-pointer hover:opacity-80 transition-opacity active:scale-98 duration-150" onClick={onBackToHome}>
           കൂദാശ
         </h1>
       </div>
@@ -72,12 +72,12 @@ export default function Header({
         <button
           id="settings-btn"
           onClick={() => setShowSettings(!showSettings)}
-          className={`rounded-full p-2 active:scale-95 transition-all flex items-center justify-center ${
+          className={`rounded-full p-2 active:scale-90 transition-all flex items-center justify-center cursor-pointer group ${
             showSettings ? "bg-primary-fixed text-primary" : "hover:bg-surface-container text-primary"
           }`}
           aria-label="Account and options"
         >
-          <User className="w-6 h-6" />
+          <User className="w-6 h-6 group-hover:scale-110 duration-300" />
         </button>
 
         {showSettings && (

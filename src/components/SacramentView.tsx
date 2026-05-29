@@ -14,6 +14,7 @@ interface SacramentViewProps {
 
 export default function SacramentView({ textSize }: SacramentViewProps) {
   const [currentStep, setCurrentStep] = useState<number>(1);
+  const [showCelebration, setShowCelebration] = useState<boolean>(false);
   const totalSteps = 3;
 
   const handleNext = () => {
@@ -21,8 +22,7 @@ export default function SacramentView({ textSize }: SacramentViewProps) {
       setCurrentStep((prev) => prev + 1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
-      alert("നിങ്ങൾ കുമ്പസാരക്രമം വിജയകരമായി പൂർത്തിയാക്കി. ദൈവം നിങ്ങളെ അനുഗ്രഹിക്കട്ടെ! (You have successfully completed the sacrament guide. May God bless you!)");
-      setCurrentStep(1); // Reset
+      setShowCelebration(true);
     }
   };
 
@@ -102,13 +102,13 @@ export default function SacramentView({ textSize }: SacramentViewProps) {
         {/* Dynamic Step Circle 1 */}
         <button
           onClick={() => handleGoToStep(1)}
-          className="relative z-10 flex flex-col items-center gap-2 focus:outline-none cursor-pointer"
+          className="relative z-10 flex flex-col items-center gap-2 focus:outline-none cursor-pointer group"
           id="step-indicator-1"
         >
           <div
-            className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 transition-all duration-300 ${
+            className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 transition-all duration-300 group-hover:scale-110 ${
               currentStep === 1
-                ? "bg-secondary-container text-on-secondary-container border-on-secondary-container scale-105"
+                ? "bg-secondary-container text-on-secondary-container border-on-secondary-container scale-105 active-pulse-ring"
                 : currentStep > 1
                 ? "bg-primary text-on-primary border-primary"
                 : "bg-surface-container text-on-surface-variant border-transparent"
@@ -117,7 +117,7 @@ export default function SacramentView({ textSize }: SacramentViewProps) {
             {currentStep > 1 ? <Check className="w-4 h-4 stroke-[3px]" /> : "1"}
           </div>
           <span
-            className={`text-xs font-bold transition-colors ${
+            className={`text-xs font-bold transition-colors group-hover:text-primary ${
               currentStep === 1 ? "text-primary" : "text-outline"
             }`}
           >
@@ -128,13 +128,13 @@ export default function SacramentView({ textSize }: SacramentViewProps) {
         {/* Dynamic Step Circle 2 */}
         <button
           onClick={() => handleGoToStep(2)}
-          className="relative z-10 flex flex-col items-center gap-2 focus:outline-none cursor-pointer"
+          className="relative z-10 flex flex-col items-center gap-2 focus:outline-none cursor-pointer group"
           id="step-indicator-2"
         >
           <div
-            className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 transition-all duration-300 ${
+            className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 transition-all duration-300 group-hover:scale-110 ${
               currentStep === 2
-                ? "bg-secondary-container text-on-secondary-container border-on-secondary-container scale-105"
+                ? "bg-secondary-container text-on-secondary-container border-on-secondary-container scale-105 active-pulse-ring"
                 : currentStep > 2
                 ? "bg-primary text-on-primary border-primary"
                 : "bg-surface-container text-on-surface-variant border-transparent"
@@ -143,7 +143,7 @@ export default function SacramentView({ textSize }: SacramentViewProps) {
             {currentStep > 2 ? <Check className="w-4 h-4 stroke-[3px]" /> : "2"}
           </div>
           <span
-            className={`text-xs font-bold transition-colors ${
+            className={`text-xs font-bold transition-colors group-hover:text-primary ${
               currentStep === 2 ? "text-primary" : "text-outline"
             }`}
           >
@@ -154,20 +154,20 @@ export default function SacramentView({ textSize }: SacramentViewProps) {
         {/* Dynamic Step Circle 3 */}
         <button
           onClick={() => handleGoToStep(3)}
-          className="relative z-10 flex flex-col items-center gap-2 focus:outline-none cursor-pointer"
+          className="relative z-10 flex flex-col items-center gap-2 focus:outline-none cursor-pointer group"
           id="step-indicator-3"
         >
           <div
-            className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 transition-all duration-300 ${
+            className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 transition-all duration-300 group-hover:scale-110 ${
               currentStep === 3
-                ? "bg-secondary-container text-on-secondary-container border-on-secondary-container scale-105"
+                ? "bg-secondary-container text-on-secondary-container border-on-secondary-container scale-105 active-pulse-ring"
                 : "bg-surface-container text-on-surface-variant border-transparent"
             }`}
           >
             3
           </div>
           <span
-            className={`text-xs font-bold transition-colors ${
+            className={`text-xs font-bold transition-colors group-hover:text-primary ${
               currentStep === 3 ? "text-primary" : "text-outline"
             }`}
           >
@@ -251,7 +251,7 @@ export default function SacramentView({ textSize }: SacramentViewProps) {
           <button
             id="prev-btn"
             onClick={handlePrev}
-            className="flex-1 py-4 px-5 rounded-full border-2 border-primary text-primary font-bold text-xs bg-transparent active:scale-95 transition-all flex items-center justify-center gap-1 cursor-pointer"
+            className="flex-1 py-4 px-5 rounded-full border-2 border-primary text-primary font-bold text-xs bg-transparent transition-all flex items-center justify-center gap-1 cursor-pointer tactile-button"
           >
             <ChevronLeft className="w-4 h-4" />
             മുന്നോട്ട് (Back)
@@ -261,7 +261,7 @@ export default function SacramentView({ textSize }: SacramentViewProps) {
         <button
           id="next-btn"
           onClick={handleNext}
-          className={`py-4 px-6 rounded-full font-bold text-xs shadow-md active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+          className={`py-4 px-6 rounded-full font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer tactile-button ${
             currentStep > 1 ? "flex-[2]" : "w-full"
           } ${
             currentStep === totalSteps
@@ -273,6 +273,47 @@ export default function SacramentView({ textSize }: SacramentViewProps) {
           {currentStep !== totalSteps && <ChevronRight className="w-4 h-4" />}
         </button>
       </div>
+
+      {/* Inside custom beautiful Celebration modal instead of raw window alert */}
+      <AnimatePresence>
+        {showCelebration && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-300">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 10 }}
+              className="w-full max-w-sm bg-surface rounded-2xl p-6 border border-outline-variant shadow-2xl text-center space-y-4"
+            >
+              <div className="w-16 h-16 bg-[#ebdcff] rounded-full flex items-center justify-center mx-auto text-3xl animate-bounce">
+                🕊️
+              </div>
+              
+              <div className="space-y-1">
+                <h3 className="font-serif text-xl font-bold text-primary">
+                  അനുഗ്രഹീതമായി പൂർത്തിയായി!
+                </h3>
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  നിങ്ങൾ കുമ്പസാരക്രമം വിജയകരമായി പൂർത്തിയാക്കി. ദൈവം നിങ്ങളെ സമൃദ്ധമായി അനുഗ്രഹിക്കട്ടെ! ഹൃദയത്തിൽ സമാധാനം ഉണ്ടാകട്ടെ.
+                </p>
+              </div>
+
+              <div className="bg-[#ffe088]/30 border border-[#fed65b]/40 rounded-xl p-3 text-[11px] text-[#745c00] text-left leading-relaxed">
+                <strong>കുറിപ്പ് (Tip):</strong> അച്ചൻ പറഞ്ഞ കുമ്പസാര പ്രായശ്ചിത്തം (Penance) പള്ളിയിൽ ഇരുന്നു ഭക്തിപൂർവ്വം ചൊല്ലി പൂർത്തിയാക്കുക.
+              </div>
+
+              <button
+                onClick={() => {
+                  setShowCelebration(false);
+                  setCurrentStep(1); // reset step
+                }}
+                className="w-full py-3 px-6 bg-[#005765] text-[#82ccde] rounded-full font-bold text-xs cursor-pointer tactile-button shadow-sm"
+              >
+                ഈശോയ്ക്ക് നന്ദി (Thank Jesus)
+              </button>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

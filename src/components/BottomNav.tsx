@@ -46,23 +46,23 @@ export default function BottomNav({ currentTab, onTabChange }: BottomNavProps) {
             key={tab.id}
             id={`nav-${tab.id}`}
             onClick={() => onTabChange(tab.id)}
-            className={`flex flex-col items-center justify-center py-1.5 px-4 rounded-full transition-all duration-300 relative ${
+            className={`flex flex-col items-center justify-center py-2 px-5 rounded-full transition-all duration-300 relative nav-tab-interactive cursor-pointer group ${
               isActive
                 ? "bg-secondary-container text-on-secondary-container scale-105 shadow-sm font-semibold"
-                : "text-on-surface-variant hover:bg-surface-container-high/40 hover:text-on-surface"
+                : "text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface"
             }`}
           >
             {/* Soft ripple background on tap */}
             <IconComponent
-              className={`w-5 h-5 mb-0.5 transition-transform duration-300 ${
+              className={`w-5 h-5 mb-0.5 transition-transform duration-300 nav-icon group-hover:scale-110 ${
                 isActive ? "scale-110 drop-shadow-[0_1px_2px_rgba(116,92,0,0.2)]" : ""
               }`}
             />
-            <span className="text-[12px] font-medium tracking-wide">
+            <span className="text-[12px] font-medium tracking-wide group-hover:scale-102 transition-transform duration-300">
               {tab.label}
             </span>
             {isActive && (
-              <span className="absolute -top-1 w-1.5 h-1.5 rounded-full bg-secondary" />
+              <span className="absolute -top-1 w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
             )}
           </button>
         );

@@ -138,19 +138,19 @@ export default function HomeView({ onTabChange, textSize }: HomeViewProps) {
         {/* Sacrament card */}
         <button
           onClick={() => onTabChange("sacrament")}
-          className="bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/20 p-5 rounded-2xl transition-all shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-md hover:-translate-y-0.5 text-left group flex items-start gap-4"
+          className="bg-surface-container-low border border-outline-variant/20 p-5 rounded-2xl text-left group flex items-start gap-4 cursor-pointer interactive-card shadow-sm"
         >
-          <div className="p-3 rounded-xl bg-primary-fixed text-primary group-hover:scale-115 transition-transform shrink-0">
-            <Church className="w-6 h-6" />
+          <div className="p-3 rounded-xl bg-primary-fixed text-primary group-hover:scale-115 transition-all duration-300 shrink-0 shadow-sm">
+            <Church className="w-6 h-6 group-hover:rotate-6 transition-transform duration-300" />
           </div>
           <div>
-            <h4 className="font-serif text-base font-bold text-primary group-hover:text-primary-container">
+            <h4 className="font-serif text-base font-bold text-primary group-hover:text-primary-container transition-colors duration-300">
               കുമ്പസാരക്രമം
             </h4>
             <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
               പ്രാരംഭം മുതൽ അനുതാപം വരെയുള്ള പൂർണ്ണമായ 3 പ്രധാന ഘട്ടങ്ങൾ.
             </p>
-            <span className="text-[11px] font-bold text-primary inline-flex items-center gap-1 mt-2 group-hover:underline">
+            <span className="text-[11px] font-bold text-primary inline-flex items-center gap-1 mt-2 group-hover:translate-x-1.5 transition-transform duration-300">
               പ്രാർത്ഥിക്കാം &rarr;
             </span>
           </div>
@@ -159,19 +159,19 @@ export default function HomeView({ onTabChange, textSize }: HomeViewProps) {
         {/* Reflection card */}
         <button
           onClick={() => onTabChange("reflect")}
-          className="bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/20 p-5 rounded-2xl transition-all shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-md hover:-translate-y-0.5 text-left group flex items-start gap-4"
+          className="bg-surface-container-low border border-outline-variant/20 p-5 rounded-2xl text-left group flex items-start gap-4 cursor-pointer interactive-card shadow-sm"
         >
-          <div className="p-3 rounded-xl bg-[#a9edff]/40 text-tertiary group-hover:scale-115 transition-transform shrink-0">
-            <BookOpen className="w-6 h-6" />
+          <div className="p-3 rounded-xl bg-[#a9edff]/40 text-tertiary group-hover:scale-115 transition-all duration-300 shrink-0 shadow-sm">
+            <BookOpen className="w-6 h-6 group-hover:-rotate-3 transition-transform duration-300" />
           </div>
           <div>
-            <h4 className="font-serif text-base font-bold text-primary group-hover:text-primary-container">
+            <h4 className="font-serif text-base font-bold text-primary group-hover:text-primary-container transition-colors duration-300">
               മനഃപരിശോധന
             </h4>
             <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
               തെറ്റുകൾ ഓർത്തു കാണാൻ രഹസ്യമായി പ്രൈവറ്റായി ടിക്ക് ഇടാം.
             </p>
-            <span className="text-[11px] font-bold text-primary inline-flex items-center gap-1 mt-2 group-hover:underline">
+            <span className="text-[11px] font-bold text-primary inline-flex items-center gap-1 mt-2 group-hover:translate-x-1.5 transition-transform duration-300">
               തുടങ്ങാം &rarr;
             </span>
           </div>
@@ -180,19 +180,19 @@ export default function HomeView({ onTabChange, textSize }: HomeViewProps) {
         {/* Kids Card */}
         <button
           onClick={() => onTabChange("kids")}
-          className="bg-surface-container-low hover:bg-surface-container-high border border-outline-variant/20 p-5 rounded-2xl transition-all shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:shadow-md hover:-translate-y-0.5 text-left group flex items-start gap-4"
+          className="bg-surface-container-low border border-outline-variant/20 p-5 rounded-2xl text-left group flex items-start gap-4 cursor-pointer interactive-card shadow-sm"
         >
-          <div className="p-3 rounded-xl bg-secondary-container/60 text-secondary-fixed-dim bg-[#ffe088] group-hover:scale-115 transition-transform shrink-0">
-            <Smile className="w-6 h-6 text-on-secondary-container" />
+          <div className="p-3 rounded-xl bg-secondary-container/60 text-secondary-fixed-dim bg-[#ffe088] group-hover:scale-115 transition-all duration-300 shrink-0 shadow-sm">
+            <Smile className="w-6 h-6 text-on-secondary-container group-hover:scale-110 transition-transform duration-300" />
           </div>
           <div>
-            <h4 className="font-serif text-base font-bold text-primary group-hover:text-primary-container">
+            <h4 className="font-serif text-base font-bold text-primary group-hover:text-primary-container transition-colors duration-300">
               കുട്ടികൾക്കായി
             </h4>
             <p className="text-xs text-on-surface-variant mt-1 leading-relaxed">
               കുഞ്ഞുങ്ങൾക്കായി ലളിതമായി എഴുതിയ സ്വർഗ്ഗീയ കഥകൾ വഴികൾ.
             </p>
-            <span className="text-[11px] font-bold text-primary inline-flex items-center gap-1 mt-2 group-hover:underline">
+            <span className="text-[11px] font-bold text-primary inline-flex items-center gap-1 mt-2 group-hover:translate-x-1.5 transition-transform duration-300">
               കളിക്കൂ &rarr;
             </span>
           </div>

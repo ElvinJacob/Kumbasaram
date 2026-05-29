@@ -37,6 +37,7 @@ export default function ReflectView({
   const [activeCategory, setActiveCategory] = useState<string>("god");
   const [enteredPin, setEnteredPin] = useState<string>("");
   const [pinError, setPinError] = useState<boolean>(false);
+  const [showWipeConfirmation, setShowWipeConfirmation] = useState<boolean>(false);
 
   // Sync state with local storage
   useEffect(() => {
@@ -61,15 +62,15 @@ export default function ReflectView({
   };
 
   const handleWipeAll = () => {
-    const confirmed = window.confirm(
-      "നിങ്ങളുടെ മനഃപരിശോധനാ വിവരങ്ങളും കുറിപ്പുകളും പൂർണ്ണമായി ലോഗ് ഔട്ട് ചെയ്യുകയും ഡിലീറ്റ് ചെയ്യുകയും വേണോ? ഇത് വീണ്ടെടുക്കാൻ കഴിയില്ല."
-    );
-    if (confirmed) {
-      setCheckedIds([]);
-      setNotes({});
-      localStorage.removeItem("kumbasaram_checked_ids");
-      localStorage.removeItem("kumbasaram_private_notes");
-    }
+    setShowWipeConfirmation(true);
+  };
+
+  const handleWipeConfirm = () => {
+    setCheckedIds([]);
+    setNotes({});
+    localStorage.removeItem("kumbasaram_checked_ids");
+    localStorage.removeItem("kumbasaram_private_notes");
+    setShowWipeConfirmation(false);
   };
 
   const handleUnlockSubmit = (e: React.FormEvent) => {
@@ -242,9 +243,9 @@ export default function ReflectView({
               return (
                 <div
                   key={q.id}
-                  className={`p-4 rounded-xl border transition-all flex flex-col gap-3 ${
+                  className={`p-4 rounded-xl border flex flex-col gap-3 checklist-item-transition cursor-pointer select-none ${
                     isChecked
-                      ? "bg-surface-container-low border-secondary-container shadow-sm"
+                      ? "bg-surface-container border-secondary-container shadow-xs"
                       : "bg-surface-container-lowest border-outline-variant/30"
                   }`}
                 >
@@ -253,7 +254,7 @@ export default function ReflectView({
                     <button
                       id={`check-box-${q.id}`}
                       onClick={() => handleToggleCheck(q.id)}
-                      className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 mt-0.5 active:scale-90 transition-all ${
+                      className={`w-6 h-6 rounded-md border flex items-center justify-center shrink-0 mt-0.5 active:scale-90 custom-checkbox-transition cursor-pointer ${
                         isChecked
                           ? "bg-secondary-container border-on-secondary-container text-on-secondary-container"
                           : "border-outline text-transparent bg-transparent hover:border-primary"
@@ -265,8 +266,8 @@ export default function ReflectView({
                     {/* Question text */}
                     <span
                       onClick={() => handleToggleCheck(q.id)}
-                      className={`cursor-pointer leading-relaxed text-left text-on-surface ${getQuestionTextClass()} ${
-                        isChecked ? "opacity-80 line-through text-outline" : ""
+                      className={`cursor-pointer leading-relaxed text-left text-on-surface transition-all duration-200 ${getQuestionTextClass()} ${
+                        isChecked ? "opacity-75 line-through text-outline" : ""
                       }`}
                     >
                       {q.text}
@@ -310,13 +311,55 @@ export default function ReflectView({
           <button
             id="wipe-all-btn"
             onClick={handleWipeAll}
-            className="w-full py-3.5 px-6 rounded-full bg-[#ffdad6] text-[#93000a] hover:bg-red-100 border border-red-200 font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer shadow-sm"
+            className="w-full py-3.5 px-6 rounded-full bg-[#ffdad6] text-[#93000a] border border-red-200 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm tactile-button"
           >
             <Trash2 className="w-4 h-4" />
             രഹസ്യ കുറിപ്പുകൾ തുടച്ചുമാറ്റുക (Wipe Clean)
           </button>
         )}
       </div>
+
+      {/* Wipe Confirmation Premium overlay modal instead of window.confirm */}
+      <AnimatePresence>
+        {showWipeConfirmation && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-300">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 15 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 5 }}
+              className="w-full max-w-sm bg-surface rounded-2xl p-6 border border-outline-variant shadow-2xl text-center space-y-4"
+            >
+              <div className="w-16 h-16 bg-[#ffdad6] text-[#93000a] rounded-full flex items-center justify-center mx-auto text-3xl">
+                ⚠️
+              </div>
+              
+              <div className="space-y-1">
+                <h3 className="font-serif text-lg font-bold text-primary">
+                  മനഃപരിശോധന ഡിലീറ്റ് ചെയ്യുക?
+                </h3>
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  നിങ്ങളുടെ മനഃപരിശോധനാ വിവരങ്ങളും കുറിപ്പുകളും പൂർണ്ണമായി ഇവിടെത്തന്നെ ഡിലീറ്റ് ചെയ്യുകയാണോ? ഇത് കഴിഞ്ഞാൽ പിന്നീട് എടുക്കാൻ കഴിയില്ല.
+                </p>
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  onClick={() => setShowWipeConfirmation(false)}
+                  className="flex-1 py-3 px-4 bg-surface-container text-on-surface font-semibold text-xs rounded-full hover:bg-surface-container-high transition-all cursor-pointer tactile-button"
+                >
+                  വേണ്ട (Cancel)
+                </button>
+                <button
+                  onClick={handleWipeConfirm}
+                  className="flex-1 py-3 px-4 bg-[#ba1a1a] text-white font-bold text-xs rounded-full hover:bg-red-700 transition-all cursor-pointer tactile-button"
+                >
+                  അതെ, കളയുക (Yes, Clear)
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
