@@ -62,5 +62,3 @@ npm run dev
    - *(Optional)* Override the built-in config via `.env` or GitHub Actions Secrets (`VITE_FIREBASE_*` keys listed in [.env.example](.env.example)).
 2. **Versioned Android APK Builds** ([build-apk.yml](.github/workflows/build-apk.yml)):
    - Every push to `main` builds the Capacitor Android debug APK, increments `versionCode` / `versionName` (`1.0.<run_number>`), and publishes a versioned GitHub Release (`v1.0.<run_number>`).
-3. **GitHub Pages** ([deploy.yml](.github/workflows/deploy.yml)):
-   - Enable **Settings → Pages → Build and deployment → Source: GitHub Actions** to publish the web version at `https://elvinjacob.github.io/Kumbasaram/`.

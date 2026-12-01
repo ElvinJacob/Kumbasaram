@@ -5,7 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: process.env.GITHUB_PAGES === 'true' ? '/Kumbasaram/' : '/',
+    base: '/',
     define: {
       __BUILD_TIME__: JSON.stringify(Date.now()),
       __APP_VERSION__: JSON.stringify(process.env.VITE_APP_VERSION || 'v1.0.0'),
