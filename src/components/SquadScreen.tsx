@@ -18,6 +18,7 @@ interface SquadScreenProps {
   myAvatar: string;
   roomCode: string;
   churchStatus: ChurchStatus;
+  syncError?: string;
   onUpdateProfile: (name: string, avatar: string, roomCode: string) => void;
   onUpdateChurchStatus: (status: ChurchStatus) => void;
   onSendNudge: (targetId: string, type: "pray" | "holy_water") => void;
@@ -44,6 +45,7 @@ export default function SquadScreen({
   myAvatar,
   roomCode,
   churchStatus,
+  syncError,
   onUpdateProfile,
   onUpdateChurchStatus,
   onSendNudge,
@@ -95,6 +97,20 @@ export default function SquadScreen({
           {isFirebaseConfigured ? t("live_sync_badge", language) : "Demo"}
         </span>
       </div>
+
+      {/* Firestore Sync Error Banner */}
+      {syncError && (
+        <div
+          className="rounded-xl border p-3.5 text-xs font-semibold"
+          style={{
+            backgroundColor: "var(--danger-soft)",
+            color: "var(--danger)",
+            borderColor: "var(--border-subtle)",
+          }}
+        >
+          Sync error: {syncError}
+        </div>
+      )}
 
       {/* Firebase Demo Info Banner (shown only when Firebase env vars are not set) */}
       {!isFirebaseConfigured && (

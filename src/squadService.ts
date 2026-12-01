@@ -106,7 +106,8 @@ function getDemoMembers(myProfile: FriendProfile): FriendProfile[] {
 export function subscribeToSquad(
   roomCode: string,
   myProfile: FriendProfile,
-  onUpdate: (members: FriendProfile[]) => void
+  onUpdate: (members: FriendProfile[]) => void,
+  onError?: (message: string) => void
 ): () => void {
   const db = getDb();
   if (!isFirebaseConfigured || !db) {
@@ -115,10 +116,17 @@ export function subscribeToSquad(
   }
 
   const membersRef = collection(db, "rooms", roomCode, "members");
-  const unsub = onSnapshot(membersRef, (snapshot) => {
-    const members: FriendProfile[] = snapshot.docs.map((d) => d.data() as FriendProfile);
-    onUpdate(members);
-  });
+  const unsub = onSnapshot(
+    membersRef,
+    (snapshot) => {
+      onError?.("");
+      const members: FriendProfile[] = snapshot.docs.map((d) => d.data() as FriendProfile);
+      onUpdate(members);
+    },
+    (err) => {
+      onError?.(err.message || "Failed to load squad from Firestore");
+    }
+  );
 
   return unsub;
 }

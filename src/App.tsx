@@ -58,6 +58,7 @@ export default function App() {
   const [roomCode, setRoomCode] = useState<string>(() => getSavedRoomCode());
   const [churchStatus, setChurchStatus] = useState<ChurchStatus>(() => getSavedChurchStatus());
   const [squadMembers, setSquadMembers] = useState<FriendProfile[]>([]);
+  const [syncError, setSyncError] = useState<string>("");
 
   useEffect(() => {
     localStorage.setItem("confession_language", language);
@@ -71,9 +72,15 @@ export default function App() {
     }
     const unsub = onAuthStateChanged(auth, (user) => {
       setAuthUser(user);
-      if (user?.displayName) {
-        setMyName(user.displayName);
-        saveUserName(user.displayName);
+      if (user) {
+        if (user.displayName) {
+          saveUserName(user.displayName);
+          setMyName(user.displayName);
+        } else {
+          setMyName(getSavedUserName());
+        }
+        setMyAvatar(getSavedAvatar());
+        setRoomCode(getSavedRoomCode());
       }
       setAuthReady(true);
     });
@@ -105,7 +112,7 @@ export default function App() {
   // Subscribe to Squad room updates once signed in
   useEffect(() => {
     if (!isAuthenticated) return;
-    const unsub = subscribeToSquad(roomCode, myProfile, setSquadMembers);
+    const unsub = subscribeToSquad(roomCode, myProfile, setSquadMembers, setSyncError);
     return () => unsub();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomCode, isAuthenticated, myId]);
@@ -113,7 +120,7 @@ export default function App() {
   // Sync my profile whenever name, avatar, confession date, or church status changes
   useEffect(() => {
     if (!isAuthenticated) return;
-    void syncMyProfile(roomCode, {
+    syncMyProfile(roomCode, {
       id: myId,
       name: myName,
       avatarEmoji: myAvatar,
@@ -124,6 +131,8 @@ export default function App() {
       holyWaterCount:
         squadMembers.find((m) => m.id === myId)?.holyWaterCount ?? 0,
       updatedAt: Date.now(),
+    }).catch((err: unknown) => {
+      setSyncError(err instanceof Error ? err.message : "Failed to sync profile");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, roomCode, myId, myName, myAvatar, lastConfessionDate, churchStatus]);
@@ -235,6 +244,7 @@ export default function App() {
             myAvatar={myAvatar}
             roomCode={roomCode}
             churchStatus={churchStatus}
+            syncError={syncError}
             onUpdateProfile={handleUpdateProfile}
             onUpdateChurchStatus={handleUpdateChurchStatus}
             onSendNudge={handleSendNudge}
