@@ -8,6 +8,7 @@ export default defineConfig(() => {
     base: process.env.GITHUB_PAGES === 'true' ? '/Kumbasaram/' : '/',
     define: {
       __BUILD_TIME__: JSON.stringify(Date.now()),
+      __APP_VERSION__: JSON.stringify(process.env.VITE_APP_VERSION || 'v1.0.0'),
     },
     plugins: [react(), tailwindcss()],
     resolve: {

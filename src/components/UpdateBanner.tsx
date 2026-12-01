@@ -11,11 +11,30 @@ interface UpdateBannerProps {
 }
 
 const RELEASE_API = "https://api.github.com/repos/ElvinJacob/Kumbasaram/releases/latest";
-const APK_DOWNLOAD_URL =
+const FALLBACK_APK_URL =
   "https://github.com/ElvinJacob/Kumbasaram/releases/latest/download/ConfessionTracker.apk";
 
+function isNewerVersion(remoteTag: string, currentTag: string): boolean {
+  const parse = (v: string) =>
+    v
+      .replace(/^v/i, "")
+      .split(".")
+      .map((n) => parseInt(n, 10) || 0);
+  const r = parse(remoteTag);
+  const c = parse(currentTag);
+  const len = Math.max(r.length, c.length);
+  for (let i = 0; i < len; i++) {
+    const rv = r[i] ?? 0;
+    const cv = c[i] ?? 0;
+    if (rv > cv) return true;
+    if (rv < cv) return false;
+  }
+  return false;
+}
+
 export default function UpdateBanner({ language }: UpdateBannerProps) {
-  const [hasUpdate, setHasUpdate] = useState(false);
+  const [latestVersion, setLatestVersion] = useState<string | null>(null);
+  const [downloadUrl, setDownloadUrl] = useState<string>(FALLBACK_APK_URL);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -28,20 +47,32 @@ export default function UpdateBanner({ language }: UpdateBannerProps) {
         });
         if (!res.ok) return;
         const data = (await res.json()) as {
-          assets?: { name?: string; updated_at?: string }[];
+          tag_name?: string;
+          assets?: { name?: string; updated_at?: string; browser_download_url?: string }[];
           published_at?: string;
         };
 
         const apkAsset = data.assets?.find((a) => a.name === "ConfessionTracker.apk");
+        if (apkAsset?.browser_download_url) {
+          setDownloadUrl(apkAsset.browser_download_url);
+        }
+
+        const currentVer = typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "v1.0.0";
+        const remoteTag = data.tag_name || "";
+
+        if (remoteTag && /^v?\d+\.\d+/.test(remoteTag)) {
+          if (!cancelled && isNewerVersion(remoteTag, currentVer)) {
+            setLatestVersion(remoteTag);
+          }
+          return;
+        }
+
         const remoteTimeStr = apkAsset?.updated_at || data.published_at;
         if (!remoteTimeStr) return;
-
         const remoteMs = Date.parse(remoteTimeStr);
         const buildMs = typeof __BUILD_TIME__ === "number" ? __BUILD_TIME__ : 0;
-
-        // 3-minute buffer prevents false positives right after CI builds this commit
         if (!cancelled && buildMs > 0 && remoteMs > buildMs + 3 * 60 * 1000) {
-          setHasUpdate(true);
+          setLatestVersion(remoteTag || "New");
         }
       } catch {
         // Offline or rate-limited; ignore silently
@@ -54,7 +85,7 @@ export default function UpdateBanner({ language }: UpdateBannerProps) {
     };
   }, []);
 
-  if (!hasUpdate || dismissed) return null;
+  if (!latestVersion || dismissed) return null;
 
   return (
     <div
@@ -69,7 +100,9 @@ export default function UpdateBanner({ language }: UpdateBannerProps) {
         <Sparkles className="w-4 h-4 shrink-0" />
         <div className="min-w-0">
           <p className="text-xs font-bold truncate">
-            {language === "en" ? "New App Update Available!" : "പുതിയ അപ്ഡേറ്റ് ലഭ്യമാണ്!"}
+            {language === "en"
+              ? `Update ${latestVersion} Available!`
+              : `പുതിയ അപ്ഡേറ്റ് (${latestVersion}) ലഭ്യമാണ്!`}
           </p>
           <p className="text-[11px] opacity-85 truncate">
             {language === "en"
@@ -81,7 +114,7 @@ export default function UpdateBanner({ language }: UpdateBannerProps) {
 
       <div className="flex items-center gap-1.5 shrink-0">
         <a
-          href={APK_DOWNLOAD_URL}
+          href={downloadUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="px-3 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1"

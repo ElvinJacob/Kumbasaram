@@ -32,6 +32,7 @@ jobs:
       - name: Build web assets
         run: npm run build
         env:
+          VITE_APP_VERSION: v1.0.${{ github.run_number }}
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
           VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
@@ -39,9 +40,11 @@ jobs:
           VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
 
-      - name: Add Android platform and sync
+      - name: Add Android platform, set version, and sync
         run: |
           npx cap add android
+          sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' android/app/build.gradle
           npx cap sync android
 
       - name: Build Debug APK
@@ -56,13 +59,14 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ConfessionTracker-APK
+          name: ConfessionTracker-v1.0.${{ github.run_number }}
           path: ConfessionTracker.apk
 
-      - name: Publish to GitHub Release (latest)
+      - name: Publish Versioned GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: Confession Tracker APK (Latest)
+          tag_name: v1.0.${{ github.run_number }}
+          name: Confession Tracker v1.0.${{ github.run_number }}
           files: ConfessionTracker.apk
-          overwrite_files: true
+          generate_release_notes: true
+          make_latest: true
