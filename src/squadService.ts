@@ -22,6 +22,8 @@ import { getTodayIsoDate } from "./repository";
 const KEY_USER_ID = "squad_user_id";
 const KEY_USER_NAME = "squad_user_name";
 const KEY_USER_AVATAR = "squad_user_avatar";
+const KEY_USER_PHOTO = "squad_user_photo";
+const KEY_USER_BIO = "squad_user_bio";
 const KEY_ROOM_CODE = "squad_room_code";
 const KEY_CHURCH_STATUS = "squad_church_status";
 const KEY_DEMO_MEMBERS = "squad_demo_members";
@@ -60,6 +62,26 @@ export function getSavedAvatar(): string {
 
 export function saveAvatar(emoji: string): void {
   localStorage.setItem(KEY_USER_AVATAR, emoji);
+}
+
+export function getSavedPhoto(): string {
+  return localStorage.getItem(KEY_USER_PHOTO) || "";
+}
+
+export function savePhoto(dataUrl: string): void {
+  if (dataUrl) {
+    localStorage.setItem(KEY_USER_PHOTO, dataUrl);
+  } else {
+    localStorage.removeItem(KEY_USER_PHOTO);
+  }
+}
+
+export function getSavedBio(): string {
+  return localStorage.getItem(KEY_USER_BIO) || "";
+}
+
+export function saveBio(bio: string): void {
+  localStorage.setItem(KEY_USER_BIO, bio.trim());
 }
 
 export function getSavedRoomCode(): string {

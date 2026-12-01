@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
+import { AnimatePresence, motion } from "motion/react";
 import TopBar from "./components/TopBar";
 import BottomNav from "./components/BottomNav";
 import HomeScreen from "./components/HomeScreen";
@@ -12,8 +13,10 @@ import ConfessionGuidance from "./components/ConfessionGuidance";
 import ConfessionHistory from "./components/ConfessionHistory";
 import SquadScreen from "./components/SquadScreen";
 import ParishChatScreen from "./components/ParishChatScreen";
+import ProfileScreen from "./components/ProfileScreen";
 import AuthScreen from "./components/AuthScreen";
 import UpdateBanner from "./components/UpdateBanner";
+import LiquidBackground from "./components/LiquidBackground";
 import { AppLanguage, ChurchStatus, FriendProfile, Tab } from "./types";
 import { getFirebaseAuth, isFirebaseConfigured } from "./firebase";
 import {
@@ -25,11 +28,15 @@ import {
 import {
   getOrCreateUserId,
   getSavedAvatar,
+  getSavedBio,
   getSavedChurchStatus,
+  getSavedPhoto,
   getSavedRoomCode,
   getSavedUserName,
   saveAvatar,
+  saveBio,
   saveChurchStatus,
+  savePhoto,
   saveRoomCode,
   saveUserName,
   sendFriendNudge,
@@ -57,6 +64,8 @@ export default function App() {
   const myId = authUser?.uid || fallbackId;
   const [myName, setMyName] = useState<string>(() => getSavedUserName());
   const [myAvatar, setMyAvatar] = useState<string>(() => getSavedAvatar());
+  const [myPhoto, setMyPhoto] = useState<string>(() => getSavedPhoto());
+  const [myBio, setMyBio] = useState<string>(() => getSavedBio());
   const [roomCode, setRoomCode] = useState<string>(() => getSavedRoomCode());
   const [churchStatus, setChurchStatus] = useState<ChurchStatus>(() => getSavedChurchStatus());
   const [squadMembers, setSquadMembers] = useState<FriendProfile[]>([]);
@@ -82,6 +91,8 @@ export default function App() {
           setMyName(getSavedUserName());
         }
         setMyAvatar(getSavedAvatar());
+        setMyPhoto(getSavedPhoto());
+        setMyBio(getSavedBio());
         setRoomCode(getSavedRoomCode());
       }
       setAuthReady(true);
@@ -98,6 +109,8 @@ export default function App() {
       id: myId,
       name: myName,
       avatarEmoji: myAvatar,
+      photoDataUrl: myPhoto || undefined,
+      bio: myBio || undefined,
       lastConfessionDate,
       churchStatus,
       prayersReceived:
@@ -106,7 +119,7 @@ export default function App() {
         squadMembers.find((m) => m.id === myId)?.holyWaterCount ?? 0,
       updatedAt: Date.now(),
     }),
-    [myId, myName, myAvatar, lastConfessionDate, churchStatus, squadMembers]
+    [myId, myName, myAvatar, myPhoto, myBio, lastConfessionDate, churchStatus, squadMembers]
   );
 
   const isAuthenticated = isFirebaseConfigured ? Boolean(authUser) : demoSignedIn;
@@ -119,13 +132,15 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomCode, isAuthenticated, myId]);
 
-  // Sync my profile whenever name, avatar, confession date, or church status changes
+  // Sync my profile whenever profile fields, confession date, or church status change
   useEffect(() => {
     if (!isAuthenticated) return;
     syncMyProfile(roomCode, {
       id: myId,
       name: myName,
       avatarEmoji: myAvatar,
+      photoDataUrl: myPhoto || "",
+      bio: myBio || "",
       lastConfessionDate,
       churchStatus,
       prayersReceived:
@@ -137,7 +152,17 @@ export default function App() {
       setSyncError(err instanceof Error ? err.message : "Failed to sync profile");
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAuthenticated, roomCode, myId, myName, myAvatar, lastConfessionDate, churchStatus]);
+  }, [
+    isAuthenticated,
+    roomCode,
+    myId,
+    myName,
+    myAvatar,
+    myPhoto,
+    myBio,
+    lastConfessionDate,
+    churchStatus,
+  ]);
 
   const handleToggleLanguage = () => {
     setLanguage((prev) => (prev === "en" ? "ml" : "en"));
@@ -164,6 +189,25 @@ export default function App() {
     setRoomCode(normalizedRoom);
   };
 
+  const handleSaveFullProfile = (data: {
+    name: string;
+    avatar: string;
+    photoDataUrl: string;
+    bio: string;
+    roomCode: string;
+  }) => {
+    saveUserName(data.name);
+    saveAvatar(data.avatar);
+    savePhoto(data.photoDataUrl);
+    saveBio(data.bio);
+    const normalizedRoom = saveRoomCode(data.roomCode);
+    setMyName(data.name);
+    setMyAvatar(data.avatar);
+    setMyPhoto(data.photoDataUrl);
+    setMyBio(data.bio);
+    setRoomCode(normalizedRoom);
+  };
+
   const handleUpdateChurchStatus = (status: ChurchStatus) => {
     setChurchStatus(status);
     saveChurchStatus(status);
@@ -186,7 +230,11 @@ export default function App() {
   if (!authReady) {
     return (
       <div data-state="GODS_CHILD" className="app-shell min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "var(--accent)" }} />
+        <LiquidBackground state="GODS_CHILD" />
+        <div
+          className="relative z-10 w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
+          style={{ borderColor: "var(--accent)" }}
+        />
       </div>
     );
   }
@@ -208,65 +256,95 @@ export default function App() {
   }
 
   return (
-    <div data-state={spiritualState} className="app-shell min-h-screen pb-24 w-full">
+    <div data-state={spiritualState} className="app-shell min-h-screen pb-28 w-full">
+      <LiquidBackground state={spiritualState} />
+
       <TopBar
         language={language}
         onToggleLanguage={handleToggleLanguage}
-        showSignOut={true}
-        onSignOut={() => void handleSignOut()}
+        myAvatar={myAvatar}
+        myPhoto={myPhoto}
+        isProfileActive={currentTab === "profile"}
+        onOpenProfile={() => setCurrentTab((prev) => (prev === "profile" ? "home" : "profile"))}
       />
 
-      <main className="pt-20 px-4 max-w-xl mx-auto w-full">
+      <main className="relative z-10 pt-22 px-4 max-w-xl mx-auto w-full">
         <UpdateBanner language={language} />
-        {currentTab === "home" && (
-          <HomeScreen
-            spiritualState={spiritualState}
-            daysElapsed={daysElapsed}
-            lastConfessionDate={lastConfessionDate}
-            language={language}
-            onRecordConfession={handleRecordConfession}
-          />
-        )}
 
-        {currentTab === "guidance" && <ConfessionGuidance language={language} />}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={currentTab}
+            initial={{ opacity: 0, y: 10, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.99 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+          >
+            {currentTab === "home" && (
+              <HomeScreen
+                spiritualState={spiritualState}
+                daysElapsed={daysElapsed}
+                lastConfessionDate={lastConfessionDate}
+                language={language}
+                onRecordConfession={handleRecordConfession}
+              />
+            )}
 
-        {currentTab === "history" && (
-          <ConfessionHistory
-            confessions={confessions}
-            language={language}
-            onDelete={handleDeleteConfession}
-          />
-        )}
+            {currentTab === "guidance" && <ConfessionGuidance language={language} />}
 
-        {currentTab === "squad" && (
-          <SquadScreen
-            language={language}
-            members={squadMembers}
-            myId={myId}
-            myName={myName}
-            myAvatar={myAvatar}
-            roomCode={roomCode}
-            churchStatus={churchStatus}
-            syncError={syncError}
-            onUpdateProfile={handleUpdateProfile}
-            onUpdateChurchStatus={handleUpdateChurchStatus}
-            onSendNudge={handleSendNudge}
-          />
-        )}
+            {currentTab === "history" && (
+              <ConfessionHistory
+                confessions={confessions}
+                language={language}
+                onDelete={handleDeleteConfession}
+              />
+            )}
 
-        {currentTab === "chat" && (
-          <ParishChatScreen
-            language={language}
-            myId={myId}
-            myName={myName}
-            myAvatar={myAvatar}
-            roomCode={roomCode}
-            onChangeRoom={(newCode) => {
-              const normalized = saveRoomCode(newCode);
-              setRoomCode(normalized);
-            }}
-          />
-        )}
+            {currentTab === "squad" && (
+              <SquadScreen
+                language={language}
+                members={squadMembers}
+                myId={myId}
+                myName={myName}
+                myAvatar={myAvatar}
+                myPhoto={myPhoto}
+                roomCode={roomCode}
+                churchStatus={churchStatus}
+                syncError={syncError}
+                onUpdateProfile={handleUpdateProfile}
+                onUpdateChurchStatus={handleUpdateChurchStatus}
+                onSendNudge={handleSendNudge}
+              />
+            )}
+
+            {currentTab === "chat" && (
+              <ParishChatScreen
+                language={language}
+                myId={myId}
+                myName={myName}
+                myAvatar={myAvatar}
+                roomCode={roomCode}
+                onChangeRoom={(newCode) => {
+                  const normalized = saveRoomCode(newCode);
+                  setRoomCode(normalized);
+                }}
+              />
+            )}
+
+            {currentTab === "profile" && (
+              <ProfileScreen
+                language={language}
+                myName={myName}
+                myAvatar={myAvatar}
+                myPhoto={myPhoto}
+                myBio={myBio}
+                roomCode={roomCode}
+                email={authUser?.email}
+                onSave={handleSaveFullProfile}
+                onSignOut={() => void handleSignOut()}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       <BottomNav currentTab={currentTab} language={language} onTabChange={setCurrentTab} />

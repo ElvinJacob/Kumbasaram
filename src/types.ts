@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export type Tab = "home" | "guidance" | "history" | "squad" | "chat";
+export type Tab = "home" | "guidance" | "history" | "squad" | "chat" | "profile";
 
 export type AppLanguage = "en" | "ml";
 
@@ -20,6 +20,8 @@ export interface FriendProfile {
   id: string;
   name: string;
   avatarEmoji: string;
+  photoDataUrl?: string;
+  bio?: string;
   lastConfessionDate: string | null;
   churchStatus: ChurchStatus;
   prayersReceived: number;
@@ -40,6 +42,7 @@ export interface ChatMessage {
   senderId: string;
   senderName: string;
   senderAvatar: string;
+  senderPhotoUrl?: string;
   text: string;
   churchName?: string;
   confessionTime?: string;

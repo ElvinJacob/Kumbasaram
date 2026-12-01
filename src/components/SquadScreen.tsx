@@ -9,6 +9,7 @@ import { formatDaysElapsed, t } from "../localization";
 import { daysBetweenToday, getSpiritualState } from "../repository";
 import { AVATAR_OPTIONS } from "../squadService";
 import { isFirebaseConfigured } from "../firebase";
+import AvatarBadge from "./AvatarBadge";
 
 interface SquadScreenProps {
   language: AppLanguage;
@@ -16,6 +17,7 @@ interface SquadScreenProps {
   myId: string;
   myName: string;
   myAvatar: string;
+  myPhoto: string;
   roomCode: string;
   churchStatus: ChurchStatus;
   syncError?: string;
@@ -43,6 +45,7 @@ export default function SquadScreen({
   myId,
   myName,
   myAvatar,
+  myPhoto,
   roomCode,
   churchStatus,
   syncError,
@@ -131,7 +134,7 @@ export default function SquadScreen({
       <div className="themed-card rounded-2xl border p-4 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="text-2xl">{myAvatar}</span>
+            <AvatarBadge photoDataUrl={myPhoto} emoji={myAvatar} sizeClass="w-10 h-10" textSizeClass="text-xl" />
             <div>
               <p className="text-sm font-bold">{myName}</p>
               <p className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
@@ -266,9 +269,12 @@ export default function SquadScreen({
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="relative">
-                    <span className="w-11 h-11 rounded-full themed-card-alt border flex items-center justify-center text-2xl">
-                      {member.avatarEmoji}
-                    </span>
+                    <AvatarBadge
+                      photoDataUrl={member.photoDataUrl}
+                      emoji={member.avatarEmoji}
+                      sizeClass="w-11 h-11"
+                      textSizeClass="text-2xl"
+                    />
                     <span
                       className="absolute -top-1 -left-1 w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center"
                       style={{
@@ -314,6 +320,11 @@ export default function SquadScreen({
                     <p className="text-xs font-semibold mt-0.5" style={{ color: "var(--text-secondary)" }}>
                       {getFunnyRankLabel(state, days, language)}
                     </p>
+                    {member.bio && (
+                      <p className="text-[11px] italic mt-0.5 opacity-85">
+                        "{member.bio}"
+                      </p>
+                    )}
                   </div>
                 </div>
 
