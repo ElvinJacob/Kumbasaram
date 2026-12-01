@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     base: process.env.GITHUB_PAGES === 'true' ? '/Kumbasaram/' : '/',
+    define: {
+      __BUILD_TIME__: JSON.stringify(Date.now()),
+    },
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

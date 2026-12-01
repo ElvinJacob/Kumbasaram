@@ -13,6 +13,7 @@ import ConfessionHistory from "./components/ConfessionHistory";
 import SquadScreen from "./components/SquadScreen";
 import ParishChatScreen from "./components/ParishChatScreen";
 import AuthScreen from "./components/AuthScreen";
+import UpdateBanner from "./components/UpdateBanner";
 import { AppLanguage, ChurchStatus, FriendProfile, Tab } from "./types";
 import { getFirebaseAuth, isFirebaseConfigured } from "./firebase";
 import {
@@ -216,6 +217,7 @@ export default function App() {
       />
 
       <main className="pt-20 px-4 max-w-xl mx-auto w-full">
+        <UpdateBanner language={language} />
         {currentTab === "home" && (
           <HomeScreen
             spiritualState={spiritualState}
