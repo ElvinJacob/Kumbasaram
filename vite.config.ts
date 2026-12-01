@@ -5,7 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: process.env.GITHUB_ACTIONS ? '/Kumbasaram/' : '/',
+    base: process.env.GITHUB_PAGES === 'true' ? '/Kumbasaram/' : '/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
