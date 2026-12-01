@@ -1,6 +1,5 @@
 {
-  "name": "Kumbasaram - Devils Child",
-  "description": "A comforting, serene Malayalam prayer companion and sacrament preparation helper designed with elegant typography, structured steps, and guided examination of conscience.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "name": "Confession Tracker",
+  "description": "Spiritual Tracker & Confession Companion (കുമ്പസാര സഹായി) with bilingual English/Malayalam support, dynamic spiritual state themes, 5-step confession guidance, 10-question examination checklist, and confession history tracking.",
+  "requestFramePermissions": []
 }
