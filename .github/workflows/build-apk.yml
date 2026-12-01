@@ -40,9 +40,10 @@ jobs:
           VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
 
-      - name: Add Android platform, set version, and sync
+      - name: Add Android platform, generate icon, set version, and sync
         run: |
           npx cap add android
+          npx --yes @capacitor/assets generate --android
           sed -i 's/versionCode 1/versionCode ${{ github.run_number }}/' android/app/build.gradle
           sed -i 's/versionName "1.0"/versionName "1.0.${{ github.run_number }}"/' android/app/build.gradle
           npx cap sync android
