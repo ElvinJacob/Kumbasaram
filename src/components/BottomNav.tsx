@@ -3,7 +3,7 @@
  */
 
 import React from "react";
-import { Home, BookOpen, History } from "lucide-react";
+import { Home, BookOpen, History, Users } from "lucide-react";
 import { AppLanguage, Tab } from "../types";
 import { t } from "../localization";
 
@@ -18,6 +18,7 @@ export default function BottomNav({ currentTab, language, onTabChange }: BottomN
     { id: "home", labelKey: "home", icon: Home },
     { id: "guidance", labelKey: "guidance", icon: BookOpen },
     { id: "history", labelKey: "history", icon: History },
+    { id: "squad", labelKey: "squad", icon: Users },
   ];
 
   return (

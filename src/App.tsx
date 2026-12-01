@@ -3,19 +3,34 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import TopBar from "./components/TopBar";
 import BottomNav from "./components/BottomNav";
 import HomeScreen from "./components/HomeScreen";
 import ConfessionGuidance from "./components/ConfessionGuidance";
 import ConfessionHistory from "./components/ConfessionHistory";
-import { AppLanguage, Tab } from "./types";
+import SquadScreen from "./components/SquadScreen";
+import { AppLanguage, ChurchStatus, FriendProfile, Tab } from "./types";
 import {
   daysBetweenToday,
   getSpiritualState,
   loadConfessionDates,
   saveConfessionDates,
 } from "./repository";
+import {
+  getOrCreateUserId,
+  getSavedAvatar,
+  getSavedChurchStatus,
+  getSavedRoomCode,
+  getSavedUserName,
+  saveAvatar,
+  saveChurchStatus,
+  saveRoomCode,
+  saveUserName,
+  sendFriendNudge,
+  subscribeToSquad,
+  syncMyProfile,
+} from "./squadService";
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<Tab>("home");
@@ -27,6 +42,13 @@ export default function App() {
 
   const [confessions, setConfessions] = useState<string[]>(() => loadConfessionDates());
 
+  const myId = useMemo(() => getOrCreateUserId(), []);
+  const [myName, setMyName] = useState<string>(() => getSavedUserName());
+  const [myAvatar, setMyAvatar] = useState<string>(() => getSavedAvatar());
+  const [roomCode, setRoomCode] = useState<string>(() => getSavedRoomCode());
+  const [churchStatus, setChurchStatus] = useState<ChurchStatus>(() => getSavedChurchStatus());
+  const [squadMembers, setSquadMembers] = useState<FriendProfile[]>([]);
+
   useEffect(() => {
     localStorage.setItem("confession_language", language);
   }, [language]);
@@ -35,16 +57,78 @@ export default function App() {
   const daysElapsed = lastConfessionDate ? daysBetweenToday(lastConfessionDate) : null;
   const spiritualState = getSpiritualState(daysElapsed);
 
+  const myProfile: FriendProfile = useMemo(
+    () => ({
+      id: myId,
+      name: myName,
+      avatarEmoji: myAvatar,
+      lastConfessionDate,
+      churchStatus,
+      prayersReceived:
+        squadMembers.find((m) => m.id === myId)?.prayersReceived ?? 0,
+      holyWaterCount:
+        squadMembers.find((m) => m.id === myId)?.holyWaterCount ?? 0,
+      updatedAt: Date.now(),
+    }),
+    [myId, myName, myAvatar, lastConfessionDate, churchStatus, squadMembers]
+  );
+
+  // Subscribe to Squad room updates
+  useEffect(() => {
+    const unsub = subscribeToSquad(roomCode, myProfile, setSquadMembers);
+    return () => unsub();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomCode]);
+
+  // Sync my profile whenever name, avatar, confession date, or church status changes
+  useEffect(() => {
+    void syncMyProfile(roomCode, {
+      id: myId,
+      name: myName,
+      avatarEmoji: myAvatar,
+      lastConfessionDate,
+      churchStatus,
+      prayersReceived:
+        squadMembers.find((m) => m.id === myId)?.prayersReceived ?? 0,
+      holyWaterCount:
+        squadMembers.find((m) => m.id === myId)?.holyWaterCount ?? 0,
+      updatedAt: Date.now(),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomCode, myId, myName, myAvatar, lastConfessionDate, churchStatus]);
+
   const handleToggleLanguage = () => {
     setLanguage((prev) => (prev === "en" ? "ml" : "en"));
   };
 
   const handleRecordConfession = (isoDate: string) => {
     setConfessions((prev) => saveConfessionDates([...prev, isoDate]));
+    if (churchStatus !== "IDLE") {
+      setChurchStatus("IDLE");
+      saveChurchStatus("IDLE");
+    }
   };
 
   const handleDeleteConfession = (isoDate: string) => {
     setConfessions((prev) => saveConfessionDates(prev.filter((d) => d !== isoDate)));
+  };
+
+  const handleUpdateProfile = (name: string, avatar: string, newRoom: string) => {
+    saveUserName(name);
+    saveAvatar(avatar);
+    const normalizedRoom = saveRoomCode(newRoom);
+    setMyName(name.trim() || "Friend");
+    setMyAvatar(avatar);
+    setRoomCode(normalizedRoom);
+  };
+
+  const handleUpdateChurchStatus = (status: ChurchStatus) => {
+    setChurchStatus(status);
+    saveChurchStatus(status);
+  };
+
+  const handleSendNudge = (targetId: string, type: "pray" | "holy_water") => {
+    void sendFriendNudge(roomCode, targetId, type, myName, setSquadMembers, myProfile);
   };
 
   return (
@@ -69,6 +153,21 @@ export default function App() {
             confessions={confessions}
             language={language}
             onDelete={handleDeleteConfession}
+          />
+        )}
+
+        {currentTab === "squad" && (
+          <SquadScreen
+            language={language}
+            members={squadMembers}
+            myId={myId}
+            myName={myName}
+            myAvatar={myAvatar}
+            roomCode={roomCode}
+            churchStatus={churchStatus}
+            onUpdateProfile={handleUpdateProfile}
+            onUpdateChurchStatus={handleUpdateChurchStatus}
+            onSendNudge={handleSendNudge}
           />
         )}
       </main>
