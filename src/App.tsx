@@ -11,6 +11,7 @@ import HomeScreen from "./components/HomeScreen";
 import ConfessionGuidance from "./components/ConfessionGuidance";
 import ConfessionHistory from "./components/ConfessionHistory";
 import SquadScreen from "./components/SquadScreen";
+import ParishChatScreen from "./components/ParishChatScreen";
 import AuthScreen from "./components/AuthScreen";
 import { AppLanguage, ChurchStatus, FriendProfile, Tab } from "./types";
 import { getFirebaseAuth, isFirebaseConfigured } from "./firebase";
@@ -248,6 +249,20 @@ export default function App() {
             onUpdateProfile={handleUpdateProfile}
             onUpdateChurchStatus={handleUpdateChurchStatus}
             onSendNudge={handleSendNudge}
+          />
+        )}
+
+        {currentTab === "chat" && (
+          <ParishChatScreen
+            language={language}
+            myId={myId}
+            myName={myName}
+            myAvatar={myAvatar}
+            roomCode={roomCode}
+            onChangeRoom={(newCode) => {
+              const normalized = saveRoomCode(newCode);
+              setRoomCode(normalized);
+            }}
           />
         )}
       </main>

@@ -3,15 +3,20 @@
  */
 
 import {
+  addDoc,
+  arrayUnion,
   collection,
   doc,
   increment,
+  limit,
   onSnapshot,
+  orderBy,
+  query,
   setDoc,
   updateDoc,
 } from "firebase/firestore";
 import { getDb, isFirebaseConfigured } from "./firebase";
-import { ChurchStatus, FriendProfile } from "./types";
+import { ChatMessage, ChurchStatus, FriendProfile, ParishRoom } from "./types";
 import { getTodayIsoDate } from "./repository";
 
 const KEY_USER_ID = "squad_user_id";
@@ -179,5 +184,169 @@ export async function sendFriendNudge(
     holyWaterCount: increment(type === "holy_water" ? 1 : 0),
     lastNudge: nudgeText,
     updatedAt: Date.now(),
+  });
+}
+
+// --- Parish Chatrooms, Messaging & Confession Invites ---
+
+const KEY_DEMO_ROOMS = "squad_demo_parish_rooms";
+const KEY_DEMO_MSGS_PREFIX = "squad_demo_msgs_";
+
+function loadDemoRooms(): ParishRoom[] {
+  try {
+    const raw = localStorage.getItem(KEY_DEMO_ROOMS);
+    if (raw) return JSON.parse(raw) as ParishRoom[];
+  } catch {
+    // ignore
+  }
+  const initial: ParishRoom[] = [
+    { id: "PARISH-5", parishName: "St. Mary's Parish", updatedAt: Date.now() },
+  ];
+  localStorage.setItem(KEY_DEMO_ROOMS, JSON.stringify(initial));
+  return initial;
+}
+
+function loadDemoMessages(roomCode: string): ChatMessage[] {
+  try {
+    const raw = localStorage.getItem(KEY_DEMO_MSGS_PREFIX + roomCode);
+    if (raw) return JSON.parse(raw) as ChatMessage[];
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export function formatRoomCode(input: string): string {
+  const cleaned = input.trim().toUpperCase().replace(/[^A-Z0-9_-]+/g, "-").replace(/^-+|-+$/g, "");
+  return cleaned || "PARISH-5";
+}
+
+export async function ensureParishRoom(roomCode: string, parishName?: string): Promise<void> {
+  const db = getDb();
+  const room: ParishRoom = {
+    id: roomCode,
+    parishName: parishName?.trim() || roomCode,
+    updatedAt: Date.now(),
+  };
+
+  if (!isFirebaseConfigured || !db) {
+    const rooms = loadDemoRooms();
+    const idx = rooms.findIndex((r) => r.id === roomCode);
+    if (idx >= 0) {
+      rooms[idx] = { ...rooms[idx], ...room, parishName: parishName?.trim() || rooms[idx].parishName };
+    } else {
+      rooms.unshift(room);
+    }
+    localStorage.setItem(KEY_DEMO_ROOMS, JSON.stringify(rooms));
+    return;
+  }
+
+  const ref = doc(db, "rooms", roomCode);
+  await setDoc(ref, room, { merge: true });
+}
+
+export function subscribeToParishRooms(
+  onUpdate: (rooms: ParishRoom[]) => void,
+  onError?: (message: string) => void
+): () => void {
+  const db = getDb();
+  if (!isFirebaseConfigured || !db) {
+    onUpdate(loadDemoRooms());
+    return () => {};
+  }
+
+  const q = query(collection(db, "rooms"), orderBy("updatedAt", "desc"), limit(30));
+  return onSnapshot(
+    q,
+    (snap) => {
+      onUpdate(snap.docs.map((d) => d.data() as ParishRoom));
+    },
+    (err) => {
+      onError?.(err.message || "Failed to load parish rooms");
+    }
+  );
+}
+
+export function subscribeToMessages(
+  roomCode: string,
+  onUpdate: (messages: ChatMessage[]) => void,
+  onError?: (message: string) => void
+): () => void {
+  const db = getDb();
+  if (!isFirebaseConfigured || !db) {
+    onUpdate(loadDemoMessages(roomCode));
+    return () => {};
+  }
+
+  const q = query(
+    collection(db, "rooms", roomCode, "messages"),
+    orderBy("createdAt", "asc"),
+    limit(100)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      onError?.("");
+      onUpdate(
+        snap.docs.map((d) => ({
+          ...(d.data() as Omit<ChatMessage, "id">),
+          id: d.id,
+        }))
+      );
+    },
+    (err) => {
+      onError?.(err.message || "Failed to load messages");
+    }
+  );
+}
+
+export async function sendChatMessage(
+  roomCode: string,
+  payload: Omit<ChatMessage, "id" | "createdAt">,
+  onDemoUpdate?: (messages: ChatMessage[]) => void
+): Promise<void> {
+  const db = getDb();
+  const createdAt = Date.now();
+
+  if (!isFirebaseConfigured || !db) {
+    const msgs = loadDemoMessages(roomCode);
+    const next: ChatMessage[] = [
+      ...msgs,
+      { ...payload, id: "msg_" + createdAt, createdAt },
+    ];
+    localStorage.setItem(KEY_DEMO_MSGS_PREFIX + roomCode, JSON.stringify(next));
+    onDemoUpdate?.(next);
+    return;
+  }
+
+  await ensureParishRoom(roomCode);
+  await addDoc(collection(db, "rooms", roomCode, "messages"), {
+    ...payload,
+    createdAt,
+  });
+}
+
+export async function rsvpConfessionInvite(
+  roomCode: string,
+  messageId: string,
+  userName: string,
+  onDemoUpdate?: (messages: ChatMessage[]) => void
+): Promise<void> {
+  const db = getDb();
+  if (!isFirebaseConfigured || !db) {
+    const msgs = loadDemoMessages(roomCode).map((m) => {
+      if (m.id !== messageId) return m;
+      const joined = m.joinedBy || [];
+      if (joined.includes(userName)) return m;
+      return { ...m, joinedBy: [...joined, userName] };
+    });
+    localStorage.setItem(KEY_DEMO_MSGS_PREFIX + roomCode, JSON.stringify(msgs));
+    onDemoUpdate?.(msgs);
+    return;
+  }
+
+  const ref = doc(db, "rooms", roomCode, "messages", messageId);
+  await updateDoc(ref, {
+    joinedBy: arrayUnion(userName),
   });
 }

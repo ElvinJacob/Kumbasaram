@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-export type Tab = "home" | "guidance" | "history" | "squad";
+export type Tab = "home" | "guidance" | "history" | "squad" | "chat";
 
 export type AppLanguage = "en" | "ml";
 
@@ -26,4 +26,23 @@ export interface FriendProfile {
   holyWaterCount: number;
   lastNudge?: string;
   updatedAt: number;
+}
+
+export interface ParishRoom {
+  id: string;
+  parishName: string;
+  updatedAt: number;
+}
+
+export interface ChatMessage {
+  id: string;
+  type: "chat" | "invite";
+  senderId: string;
+  senderName: string;
+  senderAvatar: string;
+  text: string;
+  churchName?: string;
+  confessionTime?: string;
+  joinedBy?: string[];
+  createdAt: number;
 }
