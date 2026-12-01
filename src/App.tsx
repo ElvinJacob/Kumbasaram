@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import { AnimatePresence, motion } from "motion/react";
 import TopBar from "./components/TopBar";
@@ -40,9 +40,15 @@ import {
   saveRoomCode,
   saveUserName,
   sendFriendNudge,
+  subscribeToMessages,
   subscribeToSquad,
   syncMyProfile,
 } from "./squadService";
+import {
+  initLocalNotifications,
+  scheduleConfessionReminders,
+  sendInstantNotification,
+} from "./notifications";
 
 export default function App() {
   const [currentTab, setCurrentTab] = useState<Tab>("home");
@@ -70,6 +76,11 @@ export default function App() {
   const [churchStatus, setChurchStatus] = useState<ChurchStatus>(() => getSavedChurchStatus());
   const [squadMembers, setSquadMembers] = useState<FriendProfile[]>([]);
   const [syncError, setSyncError] = useState<string>("");
+
+  const initializedNudgeRef = useRef(false);
+  const lastSeenNudgeRef = useRef<string>("");
+  const initializedMsgRef = useRef(false);
+  const lastSeenMsgIdRef = useRef<string>("");
 
   useEffect(() => {
     localStorage.setItem("confession_language", language);
@@ -127,9 +138,65 @@ export default function App() {
   // Subscribe to Squad room updates once signed in
   useEffect(() => {
     if (!isAuthenticated) return;
-    const unsub = subscribeToSquad(roomCode, myProfile, setSquadMembers, setSyncError);
+    initializedNudgeRef.current = false;
+    const unsub = subscribeToSquad(
+      roomCode,
+      myProfile,
+      (members) => {
+        setSquadMembers(members);
+        const me = members.find((m) => m.id === myId);
+        const nudgeKey = me?.lastNudge ? `${me.lastNudge}|${me.updatedAt}` : "";
+        if (!initializedNudgeRef.current) {
+          initializedNudgeRef.current = true;
+          lastSeenNudgeRef.current = nudgeKey;
+        } else if (nudgeKey && nudgeKey !== lastSeenNudgeRef.current) {
+          lastSeenNudgeRef.current = nudgeKey;
+          if (me?.lastNudge) {
+            void sendInstantNotification("Confession Tracker", me.lastNudge);
+          }
+        }
+      },
+      setSyncError
+    );
     return () => unsub();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomCode, isAuthenticated, myId]);
+
+  // Request notification permissions & schedule Day 14 / Day 31 reminders
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    void initLocalNotifications().then(() => scheduleConfessionReminders(lastConfessionDate));
+  }, [isAuthenticated, lastConfessionDate]);
+
+  // Listen for new Parish Chat messages / Confession Invites to notify
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    initializedMsgRef.current = false;
+    const unsub = subscribeToMessages(roomCode, (msgs) => {
+      const latest = msgs[msgs.length - 1];
+      if (!initializedMsgRef.current) {
+        initializedMsgRef.current = true;
+        lastSeenMsgIdRef.current = latest?.id || "";
+        return;
+      }
+      if (latest && latest.id !== lastSeenMsgIdRef.current) {
+        lastSeenMsgIdRef.current = latest.id;
+        if (latest.senderId !== myId) {
+          if (latest.type === "invite") {
+            void sendInstantNotification(
+              `⛪ Confession Invite from ${latest.senderName}`,
+              `${latest.churchName || ""} — ${latest.confessionTime || ""}`
+            );
+          } else {
+            void sendInstantNotification(
+              `${latest.senderAvatar} ${latest.senderName}`,
+              latest.text
+            );
+          }
+        }
+      }
+    });
+    return () => unsub();
   }, [roomCode, isAuthenticated, myId]);
 
   // Sync my profile whenever profile fields, confession date, or church status change
