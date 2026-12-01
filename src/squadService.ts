@@ -88,58 +88,15 @@ function getDemoMembers(myProfile: FriendProfile): FriendProfile[] {
     }
   }
 
-  if (list.length === 0) {
-    list = [
-      myProfile,
-      {
-        id: "friend_1",
-        name: "Arjun",
-        avatarEmoji: "⛪",
-        lastConfessionDate: daysAgoIso(3),
-        churchStatus: "IDLE",
-        prayersReceived: 2,
-        holyWaterCount: 0,
-        updatedAt: Date.now(),
-      },
-      {
-        id: "friend_2",
-        name: "Joel",
-        avatarEmoji: "🙏",
-        lastConfessionDate: daysAgoIso(19),
-        churchStatus: "HEADING_TO_CHURCH",
-        prayersReceived: 4,
-        holyWaterCount: 2,
-        updatedAt: Date.now(),
-      },
-      {
-        id: "friend_3",
-        name: "Mathew",
-        avatarEmoji: "🔥",
-        lastConfessionDate: daysAgoIso(38),
-        churchStatus: "IDLE",
-        prayersReceived: 7,
-        holyWaterCount: 9,
-        lastNudge: "💧 Sprinkled Holy Water",
-        updatedAt: Date.now(),
-      },
-      {
-        id: "friend_4",
-        name: "Kevin",
-        avatarEmoji: "🕊️",
-        lastConfessionDate: getTodayIsoDate(),
-        churchStatus: "IN_CONFESSIONAL",
-        prayersReceived: 5,
-        holyWaterCount: 0,
-        updatedAt: Date.now(),
-      },
-    ];
+  // Filter out legacy demo placeholders and keep only real local entries
+  const legacyIds = new Set(["friend_1", "friend_2", "friend_3", "friend_4"]);
+  list = list.filter((m) => !legacyIds.has(m.id));
+
+  const idx = list.findIndex((m) => m.id === myProfile.id);
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], ...myProfile };
   } else {
-    const idx = list.findIndex((m) => m.id === myProfile.id);
-    if (idx >= 0) {
-      list[idx] = { ...list[idx], ...myProfile };
-    } else {
-      list.unshift(myProfile);
-    }
+    list.unshift(myProfile);
   }
 
   localStorage.setItem(KEY_DEMO_MEMBERS, JSON.stringify(list));

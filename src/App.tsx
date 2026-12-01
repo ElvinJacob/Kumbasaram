@@ -4,13 +4,16 @@
  */
 
 import React, { useState, useEffect, useMemo } from "react";
+import { onAuthStateChanged, signOut, User } from "firebase/auth";
 import TopBar from "./components/TopBar";
 import BottomNav from "./components/BottomNav";
 import HomeScreen from "./components/HomeScreen";
 import ConfessionGuidance from "./components/ConfessionGuidance";
 import ConfessionHistory from "./components/ConfessionHistory";
 import SquadScreen from "./components/SquadScreen";
+import AuthScreen from "./components/AuthScreen";
 import { AppLanguage, ChurchStatus, FriendProfile, Tab } from "./types";
+import { getFirebaseAuth, isFirebaseConfigured } from "./firebase";
 import {
   daysBetweenToday,
   getSpiritualState,
@@ -40,9 +43,16 @@ export default function App() {
     return saved === "ml" ? "ml" : "en";
   });
 
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState<boolean>(() => !isFirebaseConfigured);
+  const [demoSignedIn, setDemoSignedIn] = useState<boolean>(
+    () => localStorage.getItem("squad_demo_signed_in") === "true"
+  );
+
   const [confessions, setConfessions] = useState<string[]>(() => loadConfessionDates());
 
-  const myId = useMemo(() => getOrCreateUserId(), []);
+  const fallbackId = useMemo(() => getOrCreateUserId(), []);
+  const myId = authUser?.uid || fallbackId;
   const [myName, setMyName] = useState<string>(() => getSavedUserName());
   const [myAvatar, setMyAvatar] = useState<string>(() => getSavedAvatar());
   const [roomCode, setRoomCode] = useState<string>(() => getSavedRoomCode());
@@ -52,6 +62,23 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem("confession_language", language);
   }, [language]);
+
+  useEffect(() => {
+    const auth = getFirebaseAuth();
+    if (!isFirebaseConfigured || !auth) {
+      setAuthReady(true);
+      return;
+    }
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+      if (user?.displayName) {
+        setMyName(user.displayName);
+        saveUserName(user.displayName);
+      }
+      setAuthReady(true);
+    });
+    return () => unsub();
+  }, []);
 
   const lastConfessionDate = confessions.length > 0 ? confessions[0] : null;
   const daysElapsed = lastConfessionDate ? daysBetweenToday(lastConfessionDate) : null;
@@ -73,15 +100,19 @@ export default function App() {
     [myId, myName, myAvatar, lastConfessionDate, churchStatus, squadMembers]
   );
 
-  // Subscribe to Squad room updates
+  const isAuthenticated = isFirebaseConfigured ? Boolean(authUser) : demoSignedIn;
+
+  // Subscribe to Squad room updates once signed in
   useEffect(() => {
+    if (!isAuthenticated) return;
     const unsub = subscribeToSquad(roomCode, myProfile, setSquadMembers);
     return () => unsub();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomCode]);
+  }, [roomCode, isAuthenticated, myId]);
 
   // Sync my profile whenever name, avatar, confession date, or church status changes
   useEffect(() => {
+    if (!isAuthenticated) return;
     void syncMyProfile(roomCode, {
       id: myId,
       name: myName,
@@ -95,7 +126,7 @@ export default function App() {
       updatedAt: Date.now(),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomCode, myId, myName, myAvatar, lastConfessionDate, churchStatus]);
+  }, [isAuthenticated, roomCode, myId, myName, myAvatar, lastConfessionDate, churchStatus]);
 
   const handleToggleLanguage = () => {
     setLanguage((prev) => (prev === "en" ? "ml" : "en"));
@@ -131,9 +162,48 @@ export default function App() {
     void sendFriendNudge(roomCode, targetId, type, myName, setSquadMembers, myProfile);
   };
 
+  const handleSignOut = async () => {
+    const auth = getFirebaseAuth();
+    if (isFirebaseConfigured && auth) {
+      await signOut(auth);
+    } else {
+      localStorage.removeItem("squad_demo_signed_in");
+      setDemoSignedIn(false);
+    }
+  };
+
+  if (!authReady) {
+    return (
+      <div data-state="GODS_CHILD" className="app-shell min-h-screen flex items-center justify-center">
+        <div className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: "var(--accent)" }} />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <AuthScreen
+        language={language}
+        onToggleLanguage={handleToggleLanguage}
+        onDemoContinue={(name, avatar, code) => {
+          setMyName(name);
+          setMyAvatar(avatar);
+          setRoomCode(code);
+          localStorage.setItem("squad_demo_signed_in", "true");
+          setDemoSignedIn(true);
+        }}
+      />
+    );
+  }
+
   return (
     <div data-state={spiritualState} className="app-shell min-h-screen pb-24 w-full">
-      <TopBar language={language} onToggleLanguage={handleToggleLanguage} />
+      <TopBar
+        language={language}
+        onToggleLanguage={handleToggleLanguage}
+        showSignOut={true}
+        onSignOut={() => void handleSignOut()}
+      />
 
       <main className="pt-20 px-4 max-w-xl mx-auto w-full">
         {currentTab === "home" && (
